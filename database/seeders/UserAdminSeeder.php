@@ -21,6 +21,7 @@ class UserAdminSeeder extends Seeder
             'password' => Hash::make('password'),
             'type' => 'Administrador',
             'change_password' => 'Não',
+            'situation' => 'Ativo',
         ]);
     }
 }

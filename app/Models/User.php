@@ -23,6 +23,7 @@ class User extends Authenticatable
         'password',
         'type',
         'change_password',
+        'situation',
     ];
 
     /**

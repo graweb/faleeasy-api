@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\MailCanceledJob;
+use App\Jobs\MailScheduleJob;
 use App\Mail\SendCancelClass;
-use App\Mail\SendScheduleClass;
 use App\Models\Package;
 use App\Models\Schedule;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 
 class SchedulesController extends Controller
 {
@@ -46,6 +46,8 @@ class SchedulesController extends Controller
                 $teacher = User::where('name', $request->teacher)->where('type', 'Professor')->first();
 
                 $emailData = [
+                    'to' => $user->email,
+                    'cc' => $teacher->email,
                     'title' => 'Class schedule',
                     'name' => $user->name,
                     'day' => $request->day,
@@ -53,7 +55,7 @@ class SchedulesController extends Controller
                     'end_time' => $request->start_hour + 1,
                 ];
 
-                Mail::to($user->email)->cc($teacher->email)->send(new SendScheduleClass($emailData));
+                dispatch(new MailScheduleJob($emailData));
 
                 return Response()->json(Schedule::create($data), 201);
             } else {
@@ -167,6 +169,7 @@ class SchedulesController extends Controller
             $interval = $today->diff($dateCheck);
 
             $emailData = [
+                'to' => $schedule->user->email,
                 'title' => 'Class cancelled by the student',
                 'name' => $schedule->user->name,
                 'day' => $schedule->day,
@@ -188,7 +191,7 @@ class SchedulesController extends Controller
                     'hour_consumed' => $package->hour_consumed - 1,
                 ]);
 
-                Mail::to($schedule->user->email)->send(new SendCancelClass($emailData));
+                dispatch(new MailCanceledJob($emailData));
 
                 return response()->json($schedule, 201);
             }
@@ -203,6 +206,8 @@ class SchedulesController extends Controller
         $teacher = User::where('name', $schedule->teacher)->where('type', 'Professor')->first();
 
         $emailData = [
+            'to' => $schedule->user->email,
+            'cc' => $teacher->email,
             'title' => 'Class cancelled by the student',
             'name' => $schedule->user->name,
             'day' => $schedule->day,
@@ -216,7 +221,7 @@ class SchedulesController extends Controller
         $schedule->fill($data);
         $schedule->save();
 
-        Mail::to($schedule->user->email)->cc($teacher->email)->send(new SendCancelClass($emailData));
+        dispatch(new MailCanceledJob($emailData));
 
         return response()->json($schedule, 201);
     }
@@ -236,7 +241,9 @@ class SchedulesController extends Controller
                 $endHour[] = $value->end_hour;
             }
 
-            $timeFree = DB::table('office_hours')->whereNotIn('start_hour', $startHour)->whereNotIn('end_hour', $endHour);
+            $timeFree = DB::table('office_hours')
+                ->whereNotIn('start_hour', $startHour)
+                ->whereNotIn('end_hour', $endHour);
 
             if($timeFree->count() == 0) {
                 return response()->json([

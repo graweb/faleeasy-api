@@ -10,7 +10,7 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
-    public function register(Request $request)
+    /*public function register(Request $request)
     {
         $fields = $request->validate([
             'name' => 'required|string|max:255',
@@ -34,7 +34,7 @@ class AuthController extends Controller
         ];
 
         return response($response, 201);
-    }
+    }*/
 
     public function login(Request $request)
     {
@@ -43,7 +43,7 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $user = User::where('email', $fields['email'])->first();
+        $user = User::where('email', $fields['email'])->where('situation', 'Ativo')->first();
 
         if(!$user || !Hash::check($fields['password'], $user->password)) {
             return response(['message' => 'Bad creds'], 401);

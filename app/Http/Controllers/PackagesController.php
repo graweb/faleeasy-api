@@ -114,7 +114,7 @@ class PackagesController extends Controller
         $balance = Package::where('user_id', $user_id)->where('situation', 1)->first();
 
         if(is_null($balance)) {
-            return response()->json(['hour_credit' => 0], 200);
+            return response()->json(['hour_credit' => "0"], 200);
         }
 
         return response()->json(['hour_credit' => $balance->hour_credit], 200);

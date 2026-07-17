@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\MailNewUserJob;
+use App\Jobs\MailResetPassword;
 use App\Mail\SendNewUser;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -30,6 +32,7 @@ class UsersController extends Controller
             'password' => Hash::make($request->password),
             'type' => $request->type,
             'change_password' => $request->change_password,
+            'situation' => $request->situation,
         ]);
     }
 
@@ -48,6 +51,7 @@ class UsersController extends Controller
                 'email' => $request->email,
                 'type' => $request->type,
                 'change_password' => $request->change_password,
+                'situation' => $request->situation,
             ]);
         } else {
             $user->update([
@@ -74,6 +78,7 @@ class UsersController extends Controller
                 'password' => Hash::make($request->password),
                 'type' => 'Aluno',
                 'change_password' => 'Sim',
+                'situation' => 'Ativo',
             ]);
 
             $data = [
@@ -83,7 +88,7 @@ class UsersController extends Controller
                 'password' => $request->password,
             ];
 
-            Mail::to($request->email)->send(new SendNewUser($data));
+            dispatch(new MailNewUserJob($data));
 
             return Response()->json($user, 201);
         }
@@ -108,7 +113,7 @@ class UsersController extends Controller
                 'password' => $request->password,
             ];
 
-            Mail::to($request->email)->send(new SendNewUser($data));
+            dispatch(new MailResetPassword($data));
 
             return Response()->json('Password changed', 201);
         }

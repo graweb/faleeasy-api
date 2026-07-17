@@ -28,13 +28,13 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
     //USERS
     Route::get('/users/list_teachers', [UsersController::class, 'list_teachers']);
-    Route::resource('/users', UsersController::class)->only('index', 'store', 'show', 'update', 'destroy');
+    Route::resource('/users', '\App\Http\Controllers\UsersController');
 
     //LOGOUT
     Route::post('/logout', [AuthController::class, 'logout']);
 
     //SCHEDULES
-    Route::resource('/schedules', SchedulesController::class)->only('index', 'store', 'show', 'update', 'destroy');
+    Route::resource('/schedules', '\App\Http\Controllers\SchedulesController');
     Route::get('/schedules/next_class/{user_id}', [SchedulesController::class, 'next_class']);
     Route::get('/schedules/last_class/{user_id}', [SchedulesController::class, 'last_class']);
     Route::get('/schedules/by_user/{user_id}', [SchedulesController::class, 'by_user']);
@@ -44,7 +44,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/schedules/appraisal_by_user/{user_id}', [SchedulesController::class, 'appraisal_by_user']);
 
     //PACKAGES
-    Route::resource('/packages', PackagesController::class)->only('index', 'store', 'show', 'update', 'destroy');
+    Route::resource('/packages', '\App\Http\Controllers\PackagesController');
     Route::get('/packages/balance/{user_id}', [PackagesController::class, 'balance']);
     Route::get('/packages/by_user/{user_id}', [PackagesController::class, 'by_user']);
 
@@ -52,10 +52,10 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/people/{type}', [PeopleController::class, 'show']);
 
     //CLASS BLOCK
-    Route::resource('/class-block', ClassBlockController::class);
+    Route::resource('/class-block', '\App\Http\Controllers\ClassBlockController');
 
     //NOTIFICATIONS
-    Route::resource('/notifications', NotificationsController::class)->only('index', 'store', 'show', 'update', 'destroy');
+    Route::resource('/notifications', '\App\Http\Controllers\NotificationsController');
     Route::get('/notifications/count_by_user/{id}', [NotificationsController::class, 'count_by_user']);
     Route::get('/notifications/by_user/{id}', [NotificationsController::class, 'by_user']);
     Route::post('/notifications/check_read/{id}', [NotificationsController::class, 'check_read']);

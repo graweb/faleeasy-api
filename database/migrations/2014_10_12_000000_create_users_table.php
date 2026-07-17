@@ -21,6 +21,7 @@ class CreateUsersTable extends Migration
             $table->string('password');
             $table->enum('type', ['Administrador', 'Professor', 'Aluno'])->nullable();
             $table->enum('change_password', ['Sim', 'Não'])->nullable();
+            $table->enum('situation', ['Ativo', 'Inativo'])->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
