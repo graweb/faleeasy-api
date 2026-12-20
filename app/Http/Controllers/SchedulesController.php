@@ -21,6 +21,16 @@ class SchedulesController extends Controller
 
     public function store(Request $request)
     {
+        try {
+            $classDay = Carbon::parse($request->day);
+        } catch (\Exception $exception) {
+            return Response()->json('Data da aula inválida', 422);
+        }
+
+        if (!$classDay->isSameMonth(Carbon::now())) {
+            return Response()->json('Só é permitido agendar aulas para o mês atual', 409);
+        }
+
         $package = Package::where('user_id', $request->user_id)->where('situation', 1)->where('hour_credit', '>', 0)->first();
         $schedule = Schedule::where('day', $request->day)->where('start_hour', $request->start_hour)->get();
 
@@ -35,7 +45,7 @@ class SchedulesController extends Controller
                     'day' => $request->day,
                     'start_hour' => $request->start_hour,
                     'end_hour' => $request->start_hour + 1,
-                    'situation' => 0
+                    'situation' => 1
                 ];
 
                 $package->hour_credit -= 1;
